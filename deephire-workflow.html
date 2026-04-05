@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepHire 2.0 — Technical Workflow</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Raleway:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f3ee;
+  --ink: #1a1208;
+  --muted: #7a6e5e;
+  --border: #d6ccbc;
+  --surface: #ede8e0;
+  --surface2: #e4ddd3;
+  --red: #c0392b;
+  --blue: #1a5276;
+  --green: #1e6b45;
+  --amber: #b7770d;
+  --purple: #5b2c6f;
+  --teal: #0e6655;
+  --orange: #ca6f1e;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Raleway', sans-serif;
+  min-height: 100vh;
+  padding: 3rem 2rem 5rem;
+  position: relative;
+}
+
+/* Subtle paper texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%23f7f3ee'/%3E%3Ccircle cx='1' cy='1' r='0.5' fill='%23e8e0d4' opacity='0.6'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+
+/* HEADER */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.title-block h1 {
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.title-block h1 em {
+  font-style: normal;
+  border-bottom: 4px solid var(--red);
+}
+
+.title-block .sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 0.75rem;
+}
+
+.meta {
+  text-align: right;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  line-height: 2;
+}
+
+/* PHASE LABELS */
+.phase-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin-bottom: 0.5rem;
+}
+
+.phase-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-right: none;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+.phase-label:last-child { border-right: 1px solid var(--border); }
+.ph1 { background: var(--blue); }
+.ph2 { background: var(--green); }
+.ph3 { background: var(--purple); }
+.ph4 { background: var(--teal); }
+.ph5 { background: var(--red); }
+
+/* MAIN WORKFLOW GRID */
+.workflow {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  border: 2px solid var(--ink);
+  margin-bottom: 2rem;
+}
+
+/* Column */
+.col {
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.col:last-child { border-right: none; }
+
+/* Node */
+.node {
+  padding: 1rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  cursor: default;
+  transition: background 0.15s;
+  animation: nodeIn 0.5s ease both;
+}
+
+.node:hover { background: var(--surface); }
+.node:hover .node-detail { max-height: 120px; opacity: 1; }
+
+.node-idx {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.3rem;
+}
+
+.node-icon { font-size: 1.3rem; margin-bottom: 0.35rem; line-height: 1; }
+
+.node-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.node-tech {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  margin-top: 0.3rem;
+  padding: 0.15rem 0.4rem;
+  display: inline-block;
+  border-radius: 2px;
+  font-weight: 500;
+}
+
+.node-detail {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  line-height: 1.5;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.2s;
+  margin-top: 0.5rem;
+}
+
+/* Color themes per column */
+.col-1 .node-tech { background: rgba(26,82,118,0.1); color: var(--blue); }
+.col-2 .node-tech { background: rgba(30,107,69,0.1); color: var(--green); }
+.col-3 .node-tech { background: rgba(91,44,111,0.1); color: var(--purple); }
+.col-4 .node-tech { background: rgba(14,102,85,0.1); color: var(--teal); }
+.col-5 .node-tech { background: rgba(192,57,43,0.1); color: var(--red); }
+
+.col-1 .node-name { color: var(--blue); }
+.col-2 .node-name { color: var(--green); }
+.col-3 .node-name { color: var(--purple); }
+.col-4 .node-name { color: var(--teal); }
+.col-5 .node-name { color: var(--red); }
+
+/* Connector arrows within column */
+.arrow-down {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+  padding: 0.2rem 0;
+  line-height: 1;
+  border-bottom: 1px solid var(--border);
+}
+
+/* CROSS-COLUMN CONNECTOR SECTION */
+.connectors {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  margin-bottom: 2rem;
+}
+
+.connector {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+
+.conn-from {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  min-width: 140px;
+  text-align: center;
+  color: #fff;
+}
+
+.conn-line {
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg, var(--ink) 0, var(--ink) 6px, transparent 6px, transparent 12px
+  );
+  position: relative;
+}
+
+.conn-payload {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--muted);
+  white-space: nowrap;
+  background: var(--surface);
+  padding: 0 0.4rem;
+}
+
+.conn-arrow {
+  font-size: 1rem;
+  color: var(--ink);
+  margin: 0 -1px;
+}
+
+.conn-to {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  min-width: 140px;
+  text-align: center;
+  color: #fff;
+}
+
+/* TIMELINE STRIP */
+.timeline-section {
+  margin-bottom: 2rem;
+}
+
+.tl-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.timeline-bar {
+  display: flex;
+  height: 44px;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+}
+
+.tl-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+  border-right: 1px solid rgba(255,255,255,0.15);
+  text-align: center;
+  padding: 0 0.3rem;
+  position: relative;
+  overflow: hidden;
+}
+.tl-segment:last-child { border-right: none; }
+
+.tl-segment .tl-name { font-size: 0.6rem; font-weight: 700; }
+.tl-segment .tl-dur { font-size: 0.52rem; opacity: 0.75; }
+
+/* LEGEND */
+.legend {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 1px;
+}
+
+/* DATA FLOW DIAGRAM */
+.dataflow {
+  border: 2px solid var(--ink);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  background: var(--surface2);
+}
+
+.df-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.df-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.df-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.df-box {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid;
+  font-weight: 500;
+}
+
+.df-arrow-h {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.df-payload {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--muted);
+  padding: 0.2rem 0.5rem;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  max-width: 220px;
+}
+
+/* FOOTER */
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+@keyframes nodeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.col:nth-child(1) .node { animation-delay: 0.05s; }
+.col:nth-child(2) .node { animation-delay: 0.12s; }
+.col:nth-child(3) .node { animation-delay: 0.19s; }
+.col:nth-child(4) .node { animation-delay: 0.26s; }
+.col:nth-child(5) .node { animation-delay: 0.33s; }
+
+.hover-hint {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--muted);
+  text-align: right;
+  margin-bottom: 0.5rem;
+  font-style: italic;
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title-block">
+      <h1>DeepHire <em>2.0</em><br>Technical Workflow</h1>
+      <div class="sub">// End-to-end pipeline · 6 modules · Real-time AI evaluation</div>
+    </div>
+    <div class="meta">
+      Stack: FastAPI · WebRTC · DeepFace<br>
+      Whisper · LLaMA-3.3 · MediaPipe<br>
+      Groq · PostgreSQL · Redis · WebSocket<br>
+      <br>Session Duration: 15 min
+    </div>
+  </div>
+
+  <!-- PHASE LABELS -->
+  <div class="phase-row">
+    <div class="phase-label ph1">① Initiation</div>
+    <div class="phase-label ph2">② Capture</div>
+    <div class="phase-label ph3">③ Processing</div>
+    <div class="phase-label ph4">④ Evaluation</div>
+    <div class="phase-label ph5">⑤ Output</div>
+  </div>
+
+  <!-- HOVER HINT -->
+  <div class="hover-hint">↗ hover nodes to expand details</div>
+
+  <!-- MAIN WORKFLOW COLUMNS -->
+  <div class="workflow">
+
+    <!-- COL 1: INITIATION -->
+    <div class="col col-1">
+      <div class="node">
+        <div class="node-idx">01.A</div>
+        <div class="node-icon">🔐</div>
+        <div class="node-name">Auth & JWT</div>
+        <span class="node-tech">Flask-JWT</span>
+        <div class="node-detail">POST /auth/login → JWT token (HS256, 1hr expiry). Stored in HttpOnly cookie. Refresh token in Redis with 7-day TTL.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">01.B</div>
+        <div class="node-icon">⚙️</div>
+        <div class="node-name">Preference Setup</div>
+        <span class="node-tech">POST /submit-preferences</span>
+        <div class="node-detail">Candidate selects: Company (FAANG etc.), Domain (Full Stack / Backend / ML), Difficulty (Easy / Med / Hard). Written to interview_sessions table.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">01.C</div>
+        <div class="node-icon">🆔</div>
+        <div class="node-name">Session Init</div>
+        <span class="node-tech">PostgreSQL + Redis</span>
+        <div class="node-detail">UUID session_id generated. Redis key: session:{id} stores preferences + state. WebSocket room opened. 15-min countdown starts.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">01.D</div>
+        <div class="node-icon">❓</div>
+        <div class="node-name">Question Gen</div>
+        <span class="node-tech">LLaMA-3.3 / Groq</span>
+        <div class="node-detail">System prompt: role + company + domain. Generates 8–10 adaptive questions. Stored in Redis queue. First Q sent immediately via WS.</div>
+      </div>
+    </div>
+
+    <!-- COL 2: CAPTURE -->
+    <div class="col col-2">
+      <div class="node">
+        <div class="node-idx">02.A</div>
+        <div class="node-icon">📹</div>
+        <div class="node-name">WebRTC Setup</div>
+        <span class="node-tech">RTCPeerConnection</span>
+        <div class="node-detail">getUserMedia({video: 640×480 @ 30fps, audio: 16kHz mono}). ICE via STUN stun.deephire.ai:3478, TURN fallback for symmetric NAT.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">02.B</div>
+        <div class="node-icon">🎞️</div>
+        <div class="node-name">Frame Extraction</div>
+        <span class="node-tech">MediaStreamTrackProcessor</span>
+        <div class="node-detail">VideoTrack → ReadableStream of VideoFrames. Every 6th frame sampled (30fps ÷ 6 = 5fps AI feed). Frame serialized as JPEG bytes via OffscreenCanvas.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">02.C</div>
+        <div class="node-icon">🎙️</div>
+        <div class="node-name">Audio Chunking</div>
+        <span class="node-tech">AudioWorkletNode + VAD</span>
+        <div class="node-detail">AudioWorklet buffers raw PCM (Float32). WebRTC VAD (aggressiveness=2) gates silence. Sends 2-second voiced chunks to backend via WebSocket binary.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">02.D</div>
+        <div class="node-icon">📡</div>
+        <div class="node-name">Binary WS Upload</div>
+        <span class="node-tech">FastAPI WebSocket</span>
+        <div class="node-detail">Frames + audio chunks sent as binary WS messages with header: {type: 'frame'|'audio', session_id, ts_ms}. Queued into asyncio.Queue per session.</div>
+      </div>
+    </div>
+
+    <!-- COL 3: PROCESSING -->
+    <div class="col col-3">
+      <div class="node">
+        <div class="node-idx">03.A</div>
+        <div class="node-icon">😐</div>
+        <div class="node-name">Emotion Analysis</div>
+        <span class="node-tech">DeepFace · RetinaFace</span>
+        <div class="node-detail">Frame → DeepFace.analyze(actions=['emotion']). 7 emotions scored 0–100. Confidence = happy×0.4 + neutral×0.3 − fear×0.8. Stress = fear×0.6 + angry×0.3. ~180ms/frame.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">03.B</div>
+        <div class="node-icon">👁️</div>
+        <div class="node-name">Eye Tracking</div>
+        <span class="node-tech">MediaPipe FaceMesh</span>
+        <div class="node-detail">refine_landmarks=True unlocks iris points 469–477. Gaze ratio = iris_cx normalized within eye socket min/max. Center zone 0.38–0.62 = "on camera". 30-frame rolling avg.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">03.C</div>
+        <div class="node-icon">📝</div>
+        <div class="node-name">Speech Transcription</div>
+        <span class="node-tech">Whisper base.en</span>
+        <div class="node-detail">Audio chunk → whisper.transcribe(word_timestamps=True). Returns text + per-word start/end times. GPU-accelerated, ~0.8s for 2s chunk.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">03.D</div>
+        <div class="node-icon">📊</div>
+        <div class="node-name">Speech Metrics</div>
+        <span class="node-tech">NLP Post-processing</span>
+        <div class="node-detail">WPM = words/duration×60. Filler scan: unigrams {um,uh,like} + bigrams {you know,i mean}. Clarity = 100 − |WPM-140|/100×30 − (fillers/words)×200.</div>
+      </div>
+    </div>
+
+    <!-- COL 4: EVALUATION -->
+    <div class="col col-4">
+      <div class="node">
+        <div class="node-idx">04.A</div>
+        <div class="node-icon">🤖</div>
+        <div class="node-name">LLM Technical Eval</div>
+        <span class="node-tech">LLaMA-3.3-70B · Groq</span>
+        <div class="node-detail">Prompt: role + Q + answer + last 3 Q&A history. JSON mode ON. Scores: accuracy(40%) + depth(30%) + examples(20%) + comm(10%). Temp=0.2. ~1.8s response.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">04.B</div>
+        <div class="node-icon">🔀</div>
+        <div class="node-name">Score Aggregation</div>
+        <span class="node-tech">Python asyncio</span>
+        <div class="node-detail">score_store dict merges: emotion + gaze (video pipeline) + speech metrics (audio pipeline) + LLM scores (on answer submit). Thread-safe via asyncio.Lock.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">04.C</div>
+        <div class="node-icon">⚡</div>
+        <div class="node-name">WS Broadcast</div>
+        <span class="node-tech">asyncio 3s tick</span>
+        <div class="node-detail">DashboardBroadcaster._broadcast_loop runs every 3s per session. Sends JSON: {confidence, stress, eye_contact, wpm, fillers, technical, elapsed_s}. Client updates charts live.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">04.D</div>
+        <div class="node-icon">💾</div>
+        <div class="node-name">Persist to DB</div>
+        <span class="node-tech">PostgreSQL (SQLAlchemy)</span>
+        <div class="node-detail">Every answer+scores written to answers + evaluations tables. Async commit via SQLAlchemy 2.0 async session. Redis score_store TTL = session lifetime + 1hr.</div>
+      </div>
+    </div>
+
+    <!-- COL 5: OUTPUT -->
+    <div class="col col-5">
+      <div class="node">
+        <div class="node-idx">05.A</div>
+        <div class="node-icon">📋</div>
+        <div class="node-name">Session Summary</div>
+        <span class="node-tech">GET /results?session=</span>
+        <div class="node-detail">POST /api/end-interview triggers: flush Redis → PostgreSQL. Composite score = avg of all eval composites. Emotion timeline built from per-frame samples.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">05.B</div>
+        <div class="node-icon">🧠</div>
+        <div class="node-name">Final AI Report</div>
+        <span class="node-tech">LLaMA-3.3 Summary</span>
+        <div class="node-detail">Second LLM call with full session: all Q&A pairs + aggregate scores. Generates: 3 strengths, 3 improvement areas, skill gap analysis, recommended study resources.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">05.C</div>
+        <div class="node-icon">📈</div>
+        <div class="node-name">Grafana Metrics</div>
+        <span class="node-tech">Prometheus + Grafana</span>
+        <div class="node-detail">Custom metrics: interview_duration_seconds, score_composite_gauge, eye_contact_pct_gauge. Scraped every 15s. Platform-wide dashboards for HR analytics.</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="node">
+        <div class="node-idx">05.D</div>
+        <div class="node-icon">⬇️</div>
+        <div class="node-name">Report Export</div>
+        <span class="node-tech">GET /download/{id}/{fmt}</span>
+        <div class="node-detail">Formats: PDF (WeasyPrint), JSON (raw eval data), CSV (score timeline). PDF includes emotion chart, score breakdown, AI recommendations. Signed S3 URL, 24hr expiry.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CROSS-SYSTEM DATA FLOWS -->
+  <div class="dataflow">
+    <div class="df-title">Cross-System Data Flows</div>
+
+    <div class="df-row">
+      <div class="df-box" style="border-color:var(--blue);color:var(--blue)">Browser Client</div>
+      <div class="df-arrow-h">──── ws binary ──→</div>
+      <div class="df-payload">{type:'frame', session_id, ts_ms, jpeg_bytes}</div>
+      <div class="df-arrow-h">→</div>
+      <div class="df-box" style="border-color:var(--purple);color:var(--purple)">AI Processor</div>
+      <div class="df-arrow-h">→ score_store dict →</div>
+      <div class="df-box" style="border-color:var(--teal);color:var(--teal)">WS Broadcaster</div>
+      <div class="df-arrow-h">──── 3s tick ──→</div>
+      <div class="df-box" style="border-color:var(--blue);color:var(--blue)">Dashboard UI</div>
+    </div>
+
+    <div class="df-row">
+      <div class="df-box" style="border-color:var(--blue);color:var(--blue)">Browser Client</div>
+      <div class="df-arrow-h">── POST answer ──→</div>
+      <div class="df-payload">{session_id, question_id, answer_text}</div>
+      <div class="df-arrow-h">→</div>
+      <div class="df-box" style="border-color:var(--green);color:var(--green)">Evaluator :5000</div>
+      <div class="df-arrow-h">→ Groq API →</div>
+      <div class="df-box" style="border-color:var(--amber);color:var(--amber)">LLaMA 3.3</div>
+      <div class="df-arrow-h">→ JSON scores →</div>
+      <div class="df-box" style="border-color:var(--teal);color:var(--teal)">PostgreSQL</div>
+    </div>
+
+    <div class="df-row">
+      <div class="df-box" style="border-color:var(--purple);color:var(--purple)">AI Processor</div>
+      <div class="df-arrow-h">── frame batch ──→</div>
+      <div class="df-payload">JPEG bytes (5fps) + PCM audio chunks (2s)</div>
+      <div class="df-arrow-h">→ parallel →</div>
+      <div class="df-box" style="border-color:var(--red);color:var(--red)">DeepFace</div>
+      <div class="df-arrow-h"> + </div>
+      <div class="df-box" style="border-color:var(--orange);color:var(--orange)">MediaPipe</div>
+      <div class="df-arrow-h"> + </div>
+      <div class="df-box" style="border-color:var(--green);color:var(--green)">Whisper</div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline-section">
+    <div class="tl-label">// Timeline — single interview session (15 min)</div>
+    <div class="timeline-bar">
+      <div class="tl-segment" style="width:8%;background:var(--blue)">
+        <span class="tl-name">Auth</span>
+        <span class="tl-dur">~10s</span>
+      </div>
+      <div class="tl-segment" style="width:7%;background:#1a6b9a">
+        <span class="tl-name">Prefs</span>
+        <span class="tl-dur">~20s</span>
+      </div>
+      <div class="tl-segment" style="width:5%;background:var(--green)">
+        <span class="tl-name">Q Gen</span>
+        <span class="tl-dur">~3s</span>
+      </div>
+      <div class="tl-segment" style="width:55%;background:var(--purple)">
+        <span class="tl-name">Live Interview + AI Processing</span>
+        <span class="tl-dur">~12 min (parallel pipelines)</span>
+      </div>
+      <div class="tl-segment" style="width:12%;background:var(--teal)">
+        <span class="tl-name">Eval</span>
+        <span class="tl-dur">~1.5 min</span>
+      </div>
+      <div class="tl-segment" style="width:13%;background:var(--red)">
+        <span class="tl-name">Report Gen</span>
+        <span class="tl-dur">~30s</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div> Initiation Phase</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Capture Phase</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div> AI Processing</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div> Evaluation & DB</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Output & Reports</div>
+    <div style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:0.6rem;color:var(--muted)">
+      Video: 5fps AI · Audio: 2s chunks · Scores: 3s WS tick
+    </div>
+  </div>
+
+  <footer>
+    <span>DeepHire 2.0 // Technical Workflow Document</span>
+    <span>5 Phases · 20 Steps · 6 AI Services · Real-time parallel pipelines</span>
+  </footer>
+
+</div>
+</body>
+</html>

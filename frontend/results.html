@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepHire 2.0 — Interview Results</title>
+    <meta name="description"
+        content="Your DeepHire 2.0 interview evaluation report with AI analysis, scores, and recommendations.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .results-wrapper {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 7rem 2rem 5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .results-header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        .results-header p {
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+        }
+
+        /* Score hero */
+        .score-hero {
+            background: rgba(12, 18, 35, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 300px;
+            background: radial-gradient(ellipse, rgba(185, 28, 28, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .big-score-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .big-score {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1;
+            font-family: var(--font-mono);
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .score-details {
+            text-align: left;
+        }
+
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            font-size: 1.75rem;
+            font-weight: 900;
+            border-radius: 14px;
+            margin-bottom: 0.5rem;
+        }
+
+        .grade-A {
+            background: rgba(16, 185, 129, 0.15);
+            border: 2px solid #10b981;
+            color: #6ee7b7;
+        }
+
+        .grade-B {
+            background: rgba(185, 28, 28, 0.15);
+            border: 2px solid #991b1b;
+            color: #67e8f9;
+        }
+
+        .grade-C {
+            background: rgba(245, 158, 11, 0.15);
+            border: 2px solid #f59e0b;
+            color: #fcd34d;
+        }
+
+        .grade-D {
+            background: rgba(239, 68, 68, 0.15);
+            border: 2px solid #ef4444;
+            color: #fca5a5;
+        }
+
+        .hire-rec {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .score-subtext {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Score breakdown cards */
+        .scores-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .scores-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .score-box {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--trans);
+        }
+
+        .score-box:hover {
+            background: var(--bg-glass-hover);
+            transform: translateY(-3px);
+        }
+
+        .score-box-val {
+            font-size: 2rem;
+            font-weight: 900;
+            font-family: var(--font-mono);
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin-bottom: 0.3rem;
+        }
+
+        .score-box-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-family: var(--font-mono);
+        }
+
+        .score-box-bar {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 100px;
+            margin-top: 0.75rem;
+            overflow: hidden;
+        }
+
+        .score-box-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 100px;
+            transition: width 1.5s ease;
+        }
+
+        /* Two col layout */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .results-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem;
+        }
+
+        .results-card h3 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            margin-bottom: 1.25rem;
+        }
+
+        .str-item,
+        .imp-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.625rem 0;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            line-height: 1.5;
+        }
+
+        .str-item:last-child,
+        .imp-item:last-child {
+            border-bottom: none;
+        }
+
+        .str-icon {
+            color: var(--accent-green);
+            margin-top: 1px;
+            font-size: 0.85rem;
+        }
+
+        .imp-icon {
+            color: var(--accent-amber);
+            margin-top: 1px;
+            font-size: 0.85rem;
+        }
+
+        /* Summary */
+        .summary-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card h3 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            margin-bottom: 1rem;
+        }
+
+        #summaryText {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            line-height: 1.75;
+        }
+
+        /* Study resources */
+        .resource-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.875rem 1rem;
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 0.625rem;
+            transition: var(--trans);
+        }
+
+        .resource-item:hover {
+            background: var(--bg-glass-hover);
+            border-color: var(--border-hover);
+        }
+
+        .resource-info {
+            flex: 1;
+        }
+
+        .resource-topic {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .resource-name {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-top: 0.15rem;
+        }
+
+        .resource-priority {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 100px;
+        }
+
+        .pri-high {
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .pri-medium {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .pri-low {
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        /* Actions */
+        .results-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 2.5rem;
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        .loading-state h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .loading-state p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-mesh"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Nav -->
+    <nav class="navbar scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#lg5)" />
+                        <path d="M8 16L13 11L16 14L19 10L24 16" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="lg5" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#7f1d1d" />
+                                <stop offset="1" stop-color="#991b1b" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">DeepHire <em>2.0</em></span>
+            </a>
+            <div class="nav-actions">
+                <a href="/setup.html" class="btn-nav-cta">New Interview →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="results-wrapper">
+        <!-- Loading state -->
+        <div class="loading-state" id="loadingState">
+            <div class="loading-spinner"></div>
+            <h2>Generating Your Report</h2>
+            <p>LLaMA-3.3-70B is analyzing your full interview session...<br>This takes about 4–10 seconds.</p>
+        </div>
+
+        <!-- Results (hidden until loaded) -->
+        <div id="resultsContent" style="display: none;">
+            <div class="results-header">
+                <h1>Interview Complete 🎉</h1>
+                <p id="sessionMeta">Session analysis generated by DeepHire 2.0 AI</p>
+            </div>
+
+            <!-- Score hero -->
+            <div class="score-hero">
+                <div class="big-score-wrap">
+                    <div class="big-score" id="bigScore">0</div>
+                    <div class="score-details">
+                        <div class="grade-badge grade-B" id="gradeBadge">B</div>
+                        <div class="hire-rec" id="hireRec">Recommendation loading...</div>
+                        <div class="score-subtext" id="scoreSub">Analyzing performance...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score breakdown -->
+            <div class="scores-row">
+                <div class="score-box">
+                    <div class="score-box-val" id="techScore">—</div>
+                    <div class="score-box-label">Technical</div>
+                    <div class="score-box-bar">
+                        <div class="score-box-fill" id="techBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="score-box">
+                    <div class="score-box-val" id="depthScore">—</div>
+                    <div class="score-box-label">Depth</div>
+                    <div class="score-box-bar">
+                        <div class="score-box-fill" id="depthBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="score-box">
+                    <div class="score-box-val" id="commScore">—</div>
+                    <div class="score-box-label">Communication</div>
+                    <div class="score-box-bar">
+                        <div class="score-box-fill" id="commBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="score-box">
+                    <div class="score-box-val" id="confScore">—</div>
+                    <div class="score-box-label">Confidence</div>
+                    <div class="score-box-bar">
+                        <div class="score-box-fill" id="confBar" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strengths & Improvements -->
+            <div class="results-grid">
+                <div class="results-card">
+                    <h3>✅ Strengths</h3>
+                    <div id="strengthsList"></div>
+                </div>
+                <div class="results-card">
+                    <h3>⚠️ Areas for Improvement</h3>
+                    <div id="improvementsList"></div>
+                </div>
+            </div>
+
+            <!-- AI Summary -->
+            <div class="summary-card">
+                <h3>🧠 AI Narrative Summary</h3>
+                <p id="summaryText">Generating comprehensive analysis...</p>
+            </div>
+
+            <!-- Study Resources -->
+            <div class="results-card" id="resourcesCard" style="margin-bottom: 2rem;">
+                <h3>📚 Recommended Study Resources</h3>
+                <div id="resourcesList"></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="results-actions">
+                <a href="/setup.html" class="btn-primary large">
+                    <span>Try Again →</span>
+                </a>
+                <button class="btn-secondary large" onclick="downloadReport('json')">
+                    <span>⬇ Download JSON</span>
+                </button>
+                <button class="btn-secondary large" onclick="downloadReport('csv')">
+                    <span>⬇ Download CSV</span>
+                </button>
+                <a href="/" class="btn-secondary large">← Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        const EVAL_BASE = 'http://localhost:5000';
+        const token = localStorage.getItem('deephire_token');
+        const sessionId = new URLSearchParams(window.location.search).get('session')
+            || localStorage.getItem('deephire_session');
+
+        if (!sessionId) window.location.href = '/auth.html';
+
+        let reportData = null;
+        let pollCount = 0;
+
+        // ── Load results with polling ─────────────────────────────────────
+        async function loadResults() {
+            try {
+                const res = await fetch(`${API_BASE}/results?session_id=${sessionId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                if (data.final_report || (data.evaluations && data.evaluations.length > 0)) {
+                    renderResults(data);
+                } else if (pollCount < 10) {
+                    pollCount++;
+                    setTimeout(loadResults, 3000);
+                } else {
+                    // Show whatever we have
+                    renderResults(data);
+                }
+            } catch (e) {
+                if (pollCount < 5) {
+                    pollCount++;
+                    setTimeout(loadResults, 3000);
+                } else {
+                    document.getElementById('loadingState').innerHTML = `
+            <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+            <h2>Could not load results</h2>
+            <p>Make sure the backend is running and the session exists.</p>
+            <p style="margin-top: 1rem; color: var(--accent-blue); font-family: var(--font-mono);">Session: ${sessionId}</p>
+          `;
+                }
+            }
+        }
+
+        function renderResults(data) {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('resultsContent').style.display = 'block';
+
+            const report = data.final_report || {};
+            const scores = data.score_store || {};
+            const evals = data.evaluations || [];
+
+            // Compute averages from evaluations
+            const avgTech = evals.length ? evals.reduce((s, e) => s + (e.technical_accuracy || 0), 0) / evals.length : 0;
+            const avgDepth = evals.length ? evals.reduce((s, e) => s + (e.depth || 0), 0) / evals.length : 0;
+            const avgComm = evals.length ? evals.reduce((s, e) => s + (e.communication || 0), 0) / evals.length : 0;
+
+            const overallScore = report.overall_score || data.composite_score || Math.round((avgTech + avgDepth + avgComm) / 3) || 0;
+            const grade = report.grade || getGrade(overallScore);
+            const hireRec = report.hire_recommendation || getHireRec(overallScore);
+
+            // Overall score
+            animateNumber('bigScore', overallScore);
+            document.getElementById('scoreSub').textContent = `Composite score from ${evals.length} evaluated answers`;
+
+            // Grade badge
+            const gradeBadge = document.getElementById('gradeBadge');
+            gradeBadge.textContent = grade;
+            gradeBadge.className = `grade-badge grade-${grade}`;
+
+            document.getElementById('hireRec').textContent = hireRec;
+
+            // Score boxes
+            setScoreBox('techScore', 'techBar', Math.round(avgTech));
+            setScoreBox('depthScore', 'depthBar', Math.round(avgDepth));
+            setScoreBox('commScore', 'commBar', Math.round(avgComm));
+            setScoreBox('confScore', 'confBar', Math.round(scores.confidence || 70));
+
+            // Strengths
+            const strengths = report.strengths || evals.flatMap(e => e.strengths || []).slice(0, 3);
+            const strengthsList = document.getElementById('strengthsList');
+            strengthsList.innerHTML = strengths.length ? strengths.map(s =>
+                `<div class="str-item"><span class="str-icon">✓</span><span>${s}</span></div>`
+            ).join('') : '<div class="str-item">Complete more answers for strength analysis</div>';
+
+            // Improvements
+            const improvements = report.improvements || evals.flatMap(e => e.improvements || []).slice(0, 3);
+            const improvList = document.getElementById('improvementsList');
+            improvList.innerHTML = improvements.length ? improvements.map(i =>
+                `<div class="imp-item"><span class="imp-icon">→</span><span>${i}</span></div>`
+            ).join('') : '<div class="imp-item">Complete more answers for improvement analysis</div>';
+
+            // Summary
+            document.getElementById('summaryText').textContent =
+                report.summary || 'Your interview session has been analyzed. Check the scores above for a detailed assessment.';
+
+            // Study resources
+            const resources = report.study_resources || [];
+            const resourcesList = document.getElementById('resourcesList');
+            resourcesList.innerHTML = resources.length ? resources.map(r => `
+        <div class="resource-item">
+          <div class="resource-info">
+            <div class="resource-topic">${r.topic || 'Topic'}</div>
+            <div class="resource-name">${r.resource || 'Resource'}</div>
+          </div>
+          <span class="resource-priority pri-${(r.priority || 'medium').toLowerCase()}">
+            ${r.priority || 'Medium'}
+          </span>
+        </div>
+      `).join('') : '<p style="color: var(--text-muted); font-size: 0.875rem;">No specific resources recommended.</p>';
+
+            // Session meta
+            const prefs = JSON.parse(localStorage.getItem('deephire_prefs') || '{}');
+            document.getElementById('sessionMeta').textContent =
+                `${prefs.company || ''} · ${prefs.domain || ''} · ${prefs.difficulty || ''} · Session ${sessionId.slice(0, 8)}`;
+
+            reportData = data;
+        }
+
+        function animateNumber(id, target) {
+            const el = document.getElementById(id);
+            let cur = 0;
+            const step = target / 60;
+            const interval = setInterval(() => {
+                cur = Math.min(cur + step, target);
+                el.textContent = Math.round(cur);
+                if (cur >= target) clearInterval(interval);
+            }, 16);
+        }
+
+        function setScoreBox(valId, barId, score) {
+            document.getElementById(valId).textContent = score || '—';
+            setTimeout(() => {
+                const bar = document.getElementById(barId);
+                if (bar) bar.style.width = `${score}%`;
+            }, 500);
+        }
+
+        function getGrade(score) {
+            if (score >= 85) return 'A';
+            if (score >= 70) return 'B';
+            if (score >= 55) return 'C';
+            return 'D';
+        }
+
+        function getHireRec(score) {
+            if (score >= 80) return '✅ Strong Hire Recommendation';
+            if (score >= 65) return '✅ Hire Recommendation';
+            if (score >= 50) return '🤔 Maybe — Further Assessment';
+            return '❌ Not Recommended at This Time';
+        }
+
+        async function downloadReport(fmt) {
+            try {
+                const res = await fetch(`${EVAL_BASE}/download/${sessionId}/${fmt}`);
+                if (!res.ok) throw new Error('Download failed');
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `deephire_report_${sessionId.slice(0, 8)}.${fmt}`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                alert('Download failed. Make sure the Answer Evaluator service is running.');
+            }
+        }
+
+        // ── Start loading ─────────────────────────────────────────────────
+        loadResults();
+    </script>
+</body>
+
+</html>

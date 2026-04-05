@@ -1,0 +1,13 @@
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+motor==3.6.0
+beanie==1.28.0
+deepface==0.0.93
+mediapipe==0.10.18
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+httpx==0.28.0
+pydantic==2.10.3
+prometheus-client==0.21.1
+torch==2.5.1
+torchaudio==2.5.1

@@ -1,0 +1,155 @@
+version: '3.9'
+
+services:
+  # ─── Infrastructure ───────────────────────────────────────────────────────
+  mongodb:
+    image: mongo:6
+    container_name: deephire_mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: deephire_user
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD:-deephire_password}
+    volumes:
+      - mongodb_data:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: echo "db.runCommand('ping').ok" | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - deephire_net
+
+  # ─── Application Services ─────────────────────────────────────────────────
+  interview-platform:
+    build:
+      context: ./backend/interview_platform
+      dockerfile: Dockerfile
+    container_name: deephire_interview_platform
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - SECRET_KEY=${SECRET_KEY}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - MONGODB_URI=mongodb://deephire_user:${MONGODB_PASSWORD:-deephire_password}@mongodb:27017
+      - EVALUATOR_URL=http://answer-evaluator:5000
+      - AI_SERVICES_URL=http://ai-services:6000
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./backend/interview_platform:/app
+      - ./backend/common:/app/common
+    restart: unless-stopped
+    networks:
+      - deephire_net
+
+  answer-evaluator:
+    build:
+      context: ./backend/answer_evaluator
+      dockerfile: Dockerfile
+    container_name: deephire_answer_evaluator
+    ports:
+      - "5000:5000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - PERPLEXITY_API_KEY=${PERPLEXITY_API_KEY:-}
+      - MONGODB_URI=mongodb://deephire_user:${MONGODB_PASSWORD:-deephire_password}@mongodb:27017
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./backend/answer_evaluator:/app
+      - ./backend/common:/app/common
+    restart: unless-stopped
+    networks:
+      - deephire_net
+
+  ai-services:
+    build:
+      context: ./backend/ai_services
+      dockerfile: Dockerfile
+    container_name: deephire_ai_services
+    ports:
+      - "6000:6000"
+    environment:
+      - WHISPER_DEVICE=${WHISPER_DEVICE:-cpu}
+      - EVALUATOR_URL=http://answer-evaluator:5000
+    volumes:
+      - ./backend/ai_services:/app
+      - ./backend/common:/app/common
+      - whisper_models:/root/.cache/whisper
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [ gpu ]
+    restart: unless-stopped
+    networks:
+      - deephire_net
+
+  # ─── Frontend + Reverse Proxy ─────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: deephire_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - interview-platform
+      - answer-evaluator
+      - ai-services
+    restart: unless-stopped
+    networks:
+      - deephire_net
+
+  # ─── Monitoring ───────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: deephire_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./scripts/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=15d'
+    networks:
+      - deephire_net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: deephire_grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-deephire123}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./scripts/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./scripts/grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      - prometheus
+    networks:
+      - deephire_net
+
+networks:
+  deephire_net:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  whisper_models:
+  prometheus_data:
+  grafana_data:

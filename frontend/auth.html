@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepHire 2.0 — Sign In / Register</title>
+    <meta name="description"
+        content="Sign in or create your DeepHire 2.0 account to start AI-powered technical interviews.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="bg-mesh"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <nav class="navbar scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#lg1)" />
+                        <path d="M8 16L13 11L16 14L19 10L24 16" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#7f1d1d" />
+                                <stop offset="1" stop-color="#991b1b" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">DeepHire <em>2.0</em></span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <svg width="40" height="40" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#lg2)" />
+                    <path d="M8 16L13 11L16 14L19 10L24 16" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <defs>
+                        <linearGradient id="lg2" x1="0" y1="0" x2="32" y2="32">
+                            <stop stop-color="#7f1d1d" />
+                            <stop offset="1" stop-color="#991b1b" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo-text" style="font-size: 1.25rem">DeepHire <em>2.0</em></span>
+            </div>
+
+            <!-- Auth Tabs -->
+            <div class="auth-tabs">
+                <button class="auth-tab" id="tabLogin">Sign In</button>
+                <button class="auth-tab" id="tabRegister">Create Account</button>
+            </div>
+
+            <!-- Error display -->
+            <div class="auth-error" id="authError"></div>
+
+            <!-- Login Form -->
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Your password" required
+                        autocomplete="current-password">
+                </div>
+                <button type="submit" class="auth-submit" id="loginBtn">
+                    <span id="loginBtnText">Sign In</span>
+                </button>
+                <div style="text-align: center; font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.5rem;">
+                    No account?
+                    <button type="button" id="switchToRegister"
+                        style="color: var(--accent-blue); font-size:inherit; background:none; border:none; cursor:pointer; font-weight:600;">Create
+                        one free →</button>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form class="auth-form" id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" placeholder="Jane Doe" required autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" placeholder="Min 8 characters" required minlength="8"
+                        autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="regRole">Role</label>
+                    <select id="regRole">
+                        <option value="candidate">Candidate (Interview Practice)</option>
+                        <option value="recruiter">Recruiter (Review Results)</option>
+                    </select>
+                </div>
+                <button type="submit" class="auth-submit" id="registerBtn">
+                    <span id="registerBtnText">Create Account</span>
+                </button>
+                <div style="text-align: center; font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.5rem;">
+                    Already have an account?
+                    <button type="button" id="switchToLogin"
+                        style="color: var(--accent-blue); font-size:inherit; background:none; border:none; cursor:pointer; font-weight:600;">Sign
+                        in →</button>
+                </div>
+            </form>
+
+            <!-- Demo Notice -->
+            <div
+                style="margin-top: 1.5rem; padding: 0.75rem 1rem; background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.2); border-radius: 8px;">
+                <p
+                    style="font-size: 0.8125rem; color: var(--accent-cyan); text-align: center; font-family: var(--font-mono);">
+                    🔑 Requires Groq API key in backend .env<br>
+                    <a href="https://console.groq.com" target="_blank"
+                        style="text-decoration: underline; color: inherit;">Get free key at console.groq.com</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        // ── Tab management ────────────────────────────────────────────────
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const authError = document.getElementById('authError');
+
+        function showLogin() {
+            tabLogin.classList.add('active');
+            tabRegister.classList.remove('active');
+            loginForm.style.display = 'flex';
+            registerForm.style.display = 'none';
+            authError.style.display = 'none';
+        }
+
+        function showRegister() {
+            tabRegister.classList.add('active');
+            tabLogin.classList.remove('active');
+            registerForm.style.display = 'flex';
+            loginForm.style.display = 'none';
+            authError.style.display = 'none';
+        }
+
+        tabLogin.addEventListener('click', showLogin);
+        tabRegister.addEventListener('click', showRegister);
+        document.getElementById('switchToRegister').addEventListener('click', showRegister);
+        document.getElementById('switchToLogin').addEventListener('click', showLogin);
+
+        // Check URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('mode') === 'register') {
+            showRegister();
+        } else {
+            showLogin();
+        }
+
+        // ── Error display ─────────────────────────────────────────────────
+        function showError(msg) {
+            authError.textContent = msg;
+            authError.style.display = 'block';
+        }
+
+        function setLoading(btn, textEl, loading, text) {
+            if (loading) {
+                btn.disabled = true;
+                textEl.innerHTML = '<div class="spinner" style="margin: 0 auto"></div>';
+            } else {
+                btn.disabled = false;
+                textEl.textContent = text;
+            }
+        }
+
+        // ── Login ─────────────────────────────────────────────────────────
+        loginForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const textEl = document.getElementById('loginBtnText');
+            setLoading(btn, textEl, true);
+
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password }),
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showError(data.detail || 'Login failed. Check your credentials.');
+                    return;
+                }
+
+                localStorage.setItem('deephire_token', data.access_token);
+                localStorage.setItem('deephire_refresh', data.refresh_token);
+                localStorage.setItem('deephire_user', JSON.stringify(data.user));
+
+                window.location.href = '/setup.html';
+            } catch (err) {
+                showError('Could not connect to server. Make sure the backend is running on port 8000.');
+            } finally {
+                setLoading(btn, textEl, false, 'Sign In');
+            }
+        });
+
+        // ── Register ──────────────────────────────────────────────────────
+        registerForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            const textEl = document.getElementById('registerBtnText');
+            setLoading(btn, textEl, true);
+
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password }),
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showError(data.detail || 'Registration failed. Email may already be in use.');
+                    return;
+                }
+
+                localStorage.setItem('deephire_token', data.access_token);
+                localStorage.setItem('deephire_refresh', data.refresh_token);
+                localStorage.setItem('deephire_user', JSON.stringify(data.user));
+
+                window.location.href = '/setup.html';
+            } catch (err) {
+                showError('Could not connect to server. Make sure the backend is running on port 8000.');
+            } finally {
+                setLoading(btn, textEl, false, 'Create Account');
+            }
+        });
+
+        // Redirect if already logged in
+        if (localStorage.getItem('deephire_token')) {
+            window.location.href = '/setup.html';
+        }
+    </script>
+</body>
+
+</html>

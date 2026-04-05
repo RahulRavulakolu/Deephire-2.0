@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepHire 2.0 — Interview Setup</title>
+    <meta name="description"
+        content="Configure your DeepHire 2.0 interview session — choose company, domain, and difficulty.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .setup-page {
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+            padding: 6rem 2rem 4rem;
+        }
+
+        .setup-inner {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .pref-card {
+            background: rgba(12, 18, 35, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-lg), 0 0 80px rgba(185, 28, 28, 0.08);
+            backdrop-filter: blur(20px);
+        }
+
+        .pref-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        .pref-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .pref-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            .pref-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pref-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .pref-field label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .pref-field select,
+        .pref-field input {
+            padding: 0.875rem 1rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            outline: none;
+            transition: var(--trans);
+            cursor: pointer;
+        }
+
+        .pref-field select:focus,
+        .pref-field input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15);
+            background: rgba(185, 28, 28, 0.05);
+        }
+
+        .pref-field select option {
+            background: #0a1020;
+        }
+
+        /* Company selector with icons */
+        .company-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .company-btn {
+            padding: 0.875rem 0.5rem;
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            transition: var(--trans);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .company-btn:hover,
+        .company-btn.selected {
+            background: rgba(185, 28, 28, 0.1);
+            border-color: rgba(185, 28, 28, 0.4);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .company-btn.selected {
+            box-shadow: 0 0 20px rgba(185, 28, 28, 0.2);
+        }
+
+        .company-emoji {
+            font-size: 1.5rem;
+        }
+
+        /* Mode toggle */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .mode-card {
+            padding: 1.5rem;
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: var(--trans);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: center;
+        }
+
+        .mode-card:hover,
+        .mode-card.selected {
+            background: rgba(185, 28, 28, 0.08);
+            border-color: rgba(185, 28, 28, 0.35);
+        }
+
+        .mode-card.selected .mode-icon {
+            color: var(--accent-blue);
+        }
+
+        .mode-icon {
+            font-size: 2rem;
+        }
+
+        .mode-title {
+            font-size: 0.9375rem;
+            font-weight: 700;
+        }
+
+        .mode-desc {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 1.25rem;
+            font-size: 1.0625rem;
+            font-weight: 700;
+            color: white;
+            background: var(--gradient-primary);
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            transition: var(--trans);
+            box-shadow: 0 0 40px rgba(185, 28, 28, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 60px rgba(185, 28, 28, 0.4);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .difficulty-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .diff-btn {
+            flex: 1;
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            background: var(--bg-glass);
+            color: var(--text-secondary);
+            transition: var(--trans);
+        }
+
+        .diff-btn:hover {
+            background: var(--bg-glass-hover);
+        }
+
+        .diff-btn.easy.selected {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #6ee7b7;
+        }
+
+        .diff-btn.medium.selected {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            color: #fcd34d;
+        }
+
+        .diff-btn.hard.selected {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #fca5a5;
+        }
+
+        .section-label {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-family: var(--font-mono);
+            margin-bottom: 1rem;
+        }
+
+        .status-msg {
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+            margin-top: 1rem;
+            min-height: 1.25em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-mesh"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Nav -->
+    <nav class="navbar scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#lg3)" />
+                        <path d="M8 16L13 11L16 14L19 10L24 16" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="lg3" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#7f1d1d" />
+                                <stop offset="1" stop-color="#991b1b" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">DeepHire <em>2.0</em></span>
+            </a>
+            <div class="nav-actions">
+                <span id="userGreeting" style="font-size: 0.875rem; color: var(--text-secondary)"></span>
+                <button onclick="localStorage.clear(); window.location.href='/'" class="btn-nav-login">Sign Out</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="setup-page">
+        <div class="setup-inner">
+            <div class="pref-card">
+                <h1 class="pref-title">Configure Your Interview</h1>
+                <p class="pref-subtitle">DeepHire 2.0 will generate 8-10 adaptive technical questions based on your
+                    selections.</p>
+
+                <!-- Company Selection -->
+                <p class="section-label">Target Company</p>
+                <div class="company-grid" id="companyGrid">
+                    <button class="company-btn selected" data-company="Google"><img src="logos/google_2913970.png" style="width: 24px; height: 24px; object-fit: contain;">Google</button>
+                    <button class="company-btn" data-company="Meta"><img src="logos/meta_6033716.png" style="width: 24px; height: 24px; object-fit: contain;">Meta</button>
+                    <button class="company-btn" data-company="Amazon"><img src="logos/social_14047237.png" style="width: 24px; height: 24px; object-fit: contain;">Amazon</button>
+                    <button class="company-btn" data-company="Microsoft"><img src="logos/microsoft.png" style="width: 24px; height: 24px; object-fit: contain;">Microsoft</button>
+                    <button class="company-btn" data-company="Apple"><img src="logos/apple-logo.png" style="width: 24px; height: 24px; object-fit: contain;">Apple</button>
+                    <button class="company-btn" data-company="Netflix"><img src="logos/netflix.png" style="width: 24px; height: 24px; object-fit: contain;">Netflix</button>
+                    <button class="company-btn" data-company="OpenAI"><img src="logos/openai.svg" style="width: 24px; height: 24px; object-fit: contain;">OpenAI</button>
+                    <button class="company-btn" data-company="Airbnb"><img src="logos/airbnb.png" style="width: 24px; height: 24px; object-fit: contain;">Airbnb</button>
+                    <button class="company-btn" data-company="Uber"><img src="logos/uber.png" style="width: 24px; height: 24px; object-fit: contain;">Uber</button>
+                </div>
+
+                <!-- Domain -->
+                <p class="section-label">Technical Domain</p>
+                <div class="pref-grid" style="margin-bottom: 2rem;">
+                    <div class="pref-field">
+                        <label>Domain / Specialization</label>
+                        <select id="domainSelect">
+                            <option value="Full Stack">Full Stack Engineering</option>
+                            <option value="Backend">Backend Engineering</option>
+                            <option value="Frontend">Frontend Engineering</option>
+                            <option value="Machine Learning">Machine Learning / AI</option>
+                            <option value="DevOps">DevOps / Infrastructure</option>
+                            <option value="Mobile">Mobile Development</option>
+                            <option value="Data Engineering">Data Engineering</option>
+                            <option value="System Design">System Design</option>
+                        </select>
+                    </div>
+                    <div class="pref-field">
+                        <label>Years of Experience</label>
+                        <select id="expSelect">
+                            <option value="0-2">0–2 years (Junior)</option>
+                            <option value="2-5" selected>2–5 years (Mid-level)</option>
+                            <option value="5-8">5–8 years (Senior)</option>
+                            <option value="8+">8+ years (Staff/Principal)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Difficulty -->
+                <p class="section-label">Difficulty Level</p>
+                <div class="difficulty-group">
+                    <button class="diff-btn easy" data-diff="Easy">🟢 Easy</button>
+                    <button class="diff-btn medium selected" data-diff="Medium">🟡 Medium</button>
+                    <button class="diff-btn hard" data-diff="Hard">🔴 Hard</button>
+                </div>
+
+                <!-- Mode -->
+                <p class="section-label">Interview Mode</p>
+                <div class="mode-grid">
+                    <div class="mode-card selected" data-mode="video">
+                        <span class="mode-icon">📹</span>
+                        <div class="mode-title">Video + Audio</div>
+                        <div class="mode-desc">AI analyzes emotions, gaze, speech & technical answers in real-time</div>
+                    </div>
+                    <div class="mode-card" data-mode="text">
+                        <span class="mode-icon">⌨️</span>
+                        <div class="mode-title">Text Only</div>
+                        <div class="mode-desc">Written answers only, with LLM technical evaluation. No camera required.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status and Start -->
+                <button class="start-btn" id="startBtn" onclick="startInterview()">
+                    <span id="startBtnText">Start AI Interview →</span>
+                </button>
+
+                <p class="status-msg" id="statusMsg"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        // ── Auth check ────────────────────────────────────────────────────
+        const token = localStorage.getItem('deephire_token');
+        if (!token) window.location.href = '/auth.html';
+
+        const user = JSON.parse(localStorage.getItem('deephire_user') || '{}');
+        document.getElementById('userGreeting').textContent = `👋 ${user.name || user.email || 'User'}`;
+
+        // ── State ─────────────────────────────────────────────────────────
+        let selectedCompany = 'Google';
+        let selectedDifficulty = 'Medium';
+        let selectedMode = 'video';
+
+        // ── Company selection ─────────────────────────────────────────────
+        document.querySelectorAll('.company-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.company-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedCompany = btn.dataset.company;
+            });
+        });
+
+        // ── Difficulty selection ──────────────────────────────────────────
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedDifficulty = btn.dataset.diff;
+            });
+        });
+
+        // ── Mode selection ────────────────────────────────────────────────
+        document.querySelectorAll('.mode-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedMode = card.dataset.mode;
+            });
+        });
+
+        // ── Start Interview ───────────────────────────────────────────────
+        async function startInterview() {
+            const btn = document.getElementById('startBtn');
+            const textEl = document.getElementById('startBtnText');
+            const statusEl = document.getElementById('statusMsg');
+
+            btn.disabled = true;
+            textEl.innerHTML = '<div class="spinner" style="margin: 0 auto"></div>';
+            statusEl.textContent = '⚙️ Creating session...';
+
+            const domain = document.getElementById('domainSelect').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/submit-interview-preferences`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        company: selectedCompany,
+                        domain: domain,
+                        difficulty: selectedDifficulty,
+                        mode: selectedMode,
+                    }),
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    statusEl.style.color = 'var(--accent-red)';
+                    statusEl.textContent = `❌ ${data.detail || 'Failed to create session'}`;
+                    btn.disabled = false;
+                    textEl.textContent = 'Start AI Interview →';
+                    return;
+                }
+
+                const sessionId = data.session_id;
+                localStorage.setItem('deephire_session', sessionId);
+                localStorage.setItem('deephire_prefs', JSON.stringify({
+                    company: selectedCompany, domain, difficulty: selectedDifficulty, mode: selectedMode
+                }));
+
+                statusEl.textContent = '🤖 Generating questions with LLaMA-3.3...';
+
+                // Wait 2s for questions to generate then navigate
+                await new Promise(r => setTimeout(r, 2500));
+
+                window.location.href = `/interview.html?session=${sessionId}`;
+            } catch (err) {
+                statusEl.style.color = 'var(--accent-red)';
+                statusEl.textContent = '❌ Cannot connect to backend. Is the server running on port 8000?';
+                btn.disabled = false;
+                textEl.textContent = 'Start AI Interview →';
+            }
+        }
+    </script>
+</body>
+
+</html>

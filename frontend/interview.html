@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepHire 2.0 — Live Interview</title>
+    <meta name="description"
+        content="Live AI-powered technical interview with real-time emotion, gaze, and speech analysis.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            overflow: hidden;
+        }
+
+        .interview-wrapper {
+            display: grid;
+            grid-template-rows: 56px 1fr;
+            height: 100vh;
+            position: relative;
+            z-index: 1;
+            background: var(--bg-primary);
+        }
+
+        /* Top bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 0 1.5rem;
+            background: rgba(10, 16, 32, 0.98);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: -0.02em;
+            flex-shrink: 0;
+        }
+
+        .topbar-logo em {
+            font-style: normal;
+            color: var(--accent-blue);
+        }
+
+        .session-badge {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            padding: 0.2rem 0.6rem;
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .topbar-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .q-progress-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: var(--trans);
+        }
+
+        .progress-dot.done {
+            background: var(--accent-green);
+        }
+
+        .progress-dot.active {
+            background: var(--accent-blue);
+            box-shadow: 0 0 8px var(--accent-blue);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .timer.warning {
+            color: var(--accent-amber);
+        }
+
+        .timer.critical {
+            color: var(--accent-red);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .timer.ok {
+            color: var(--accent-green);
+        }
+
+        .mic-btn,
+        .cam-btn {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: var(--trans);
+        }
+
+        .mic-btn:hover,
+        .cam-btn:hover {
+            background: var(--bg-glass-hover);
+        }
+
+        .mic-btn.muted {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .end-btn {
+            padding: 0.375rem 1rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: white;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--trans);
+        }
+
+        .end-btn:hover {
+            background: rgba(239, 68, 68, 0.35);
+        }
+
+        /* Main layout */
+        .interview-body {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            overflow: hidden;
+        }
+
+        /* Left panel */
+        .interview-left {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1.25rem;
+            overflow-y: auto;
+        }
+
+        /* Video */
+        .video-wrapper {
+            background: #070d1a;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            position: relative;
+        }
+
+        #localVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .video-overlay-ui {
+            position: absolute;
+            inset: 0;
+            padding: 0.75rem;
+            pointer-events: none;
+        }
+
+        .emo-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .emo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 100px;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+        }
+
+        .emo-conf {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+        }
+
+        .emo-stress {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+        }
+
+        .emo-gaze {
+            background: rgba(185, 28, 28, 0.15);
+            border: 1px solid rgba(185, 28, 28, 0.35);
+            color: #a5b4fc;
+        }
+
+        .ai-scanning {
+            position: absolute;
+            bottom: 0.75rem;
+            right: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.25rem 0.6rem;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--accent-cyan);
+        }
+
+        /* Question card */
+        .q-card {
+            background: rgba(12, 18, 35, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .q-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+        }
+
+        #questionText {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.55;
+            color: var(--text-primary);
+            margin-bottom: 1.25rem;
+            min-height: 2em;
+        }
+
+        #answerTextarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 0.875rem 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            resize: vertical;
+            outline: none;
+            transition: var(--trans);
+        }
+
+        #answerTextarea:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15);
+        }
+
+        #answerTextarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .q-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            gap: 0.75rem;
+        }
+
+        .voice-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        .waveform {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 20px;
+        }
+
+        .wave-bar {
+            width: 3px;
+            background: var(--accent-blue);
+            border-radius: 2px;
+            animation: waveBounce 0.8s ease-in-out infinite;
+        }
+
+        .wave-bar:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .wave-bar:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .wave-bar:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .wave-bar:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes waveBounce {
+
+            0%,
+            100% {
+                height: 4px;
+            }
+
+            50% {
+                height: 16px;
+            }
+        }
+
+        /* Right sidebar */
+        .interview-right {
+            display: flex;
+            flex-direction: column;
+            gap: 0.875rem;
+            padding: 1.25rem;
+            background: rgba(8, 13, 26, 0.9);
+            border-left: 1px solid var(--border);
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+        }
+
+        .sidebar-title {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Metric gauge */
+        .metric-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .metric-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .metric-val {
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .metric-bar {
+            height: 5px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .metric-fill {
+            height: 100%;
+            border-radius: 100px;
+            transition: width 1s ease;
+        }
+
+        .fill-green {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .fill-red {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+
+        .fill-blue {
+            background: linear-gradient(90deg, #7f1d1d, #818cf8);
+        }
+
+        .fill-amber {
+            background: linear-gradient(90deg, #f59e0b, #fcd34d);
+        }
+
+        .fill-purple {
+            background: linear-gradient(90deg, #7f1d1d, #a78bfa);
+        }
+
+        .fill-cyan {
+            background: linear-gradient(90deg, #991b1b, #22d3ee);
+        }
+
+        /* Composite score ring */
+        .composite-card {
+            background: rgba(185, 28, 28, 0.06);
+            border: 1px solid rgba(185, 28, 28, 0.2);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .composite-ring {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 0.75rem;
+            position: relative;
+        }
+
+        .composite-ring svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.06);
+            stroke-width: 6;
+        }
+
+        .ring-fill {
+            fill: none;
+            stroke: url(#scoreGrad);
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        .composite-val {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 1.4rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .composite-label-text {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Transcript */
+        .transcript-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .transcript-header {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.75rem;
+        }
+
+        #transcriptContent {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            max-height: 120px;
+            overflow-y: auto;
+            font-style: italic;
+        }
+
+        /* WS status */
+        .ws-status {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+        }
+
+        .ws-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-green);
+        }
+
+        .ws-dot.disconnected {
+            background: var(--accent-red);
+        }
+
+        .ws-dot.connecting {
+            background: var(--accent-amber);
+            animation: pulse 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-mesh"></div>
+
+    <div class="interview-wrapper">
+        <!-- Top bar -->
+        <div class="topbar">
+            <div class="topbar-logo">
+                <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#lg4)" />
+                    <path d="M8 16L13 11L16 14L19 10L24 16" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <defs>
+                        <linearGradient id="lg4" x1="0" y1="0" x2="32" y2="32">
+                            <stop stop-color="#7f1d1d" />
+                            <stop offset="1" stop-color="#991b1b" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                DeepHire <em>2.0</em>
+            </div>
+
+            <div class="session-badge" id="sessionBadge">session: loading...</div>
+
+            <div class="topbar-center">
+                <div class="q-progress-bar">
+                    <span id="qCounter">Q 1 / 8</span>
+                    <div class="progress-dots" id="progressDots">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="ws-status">
+                    <div class="ws-dot connecting" id="wsDot"></div>
+                    <span id="wsLabel">Connecting...</span>
+                </div>
+                <div class="timer ok" id="timer">
+                    ⏱ 15:00
+                </div>
+                <button class="cam-btn" id="camBtn" title="Toggle camera">📹</button>
+                <button class="mic-btn" id="micBtn" title="Toggle microphone">🎙️</button>
+                <button class="end-btn" onclick="endInterview()">End Session</button>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="interview-body">
+            <!-- Left: Video + Question -->
+            <div class="interview-left">
+                <!-- Video feed -->
+                <div class="video-wrapper">
+                    <video id="localVideo" autoplay muted playsinline></video>
+                    <div class="video-overlay-ui">
+                        <div class="emo-badges">
+                            <div class="emo-badge emo-conf">
+                                <span class="pulse-dot"></span>
+                                Confidence <strong id="confVal">--</strong>%
+                            </div>
+                            <div class="emo-badge emo-stress">
+                                Stress <strong id="stressVal">--</strong>%
+                            </div>
+                            <div class="emo-badge emo-gaze">
+                                👁 Eye Contact <strong id="gazeVal">--</strong>%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-scanning">
+                        <span class="pulse-dot" style="background:var(--accent-cyan)"></span>
+                        AI Analyzing
+                    </div>
+                </div>
+
+                <!-- Question card -->
+                <div class="q-card">
+                    <div class="q-label" id="qLabel">Question 1 of 8 · Loading...</div>
+                    <div id="questionText">Generating your personalized questions with LLaMA-3.3-70B...</div>
+
+                    <textarea id="answerTextarea"
+                        placeholder="Type or speak your answer here... AI speech transcription will appear automatically if video mode is active."
+                        rows="4"></textarea>
+
+                    <div class="q-actions">
+                        <div class="voice-indicator" id="voiceIndicator" style="display: none;">
+                            <div class="waveform">
+                                <div class="wave-bar" style="height:8px"></div>
+                                <div class="wave-bar" style="height:14px"></div>
+                                <div class="wave-bar" style="height:6px"></div>
+                                <div class="wave-bar" style="height:12px"></div>
+                                <div class="wave-bar" style="height:10px"></div>
+                            </div>
+                            <span
+                                style="font-size: 0.8125rem; color: var(--accent-cyan); font-family: var(--font-mono);">Recording...</span>
+                        </div>
+                        <div style="flex: 1;"></div>
+
+                        <button class="btn-secondary" onclick="skipQuestion()" id="skipBtn">Skip →</button>
+                        <button class="btn-primary" onclick="submitAnswer()" id="submitBtn">
+                            Submit Answer ✓
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right sidebar: Live scores -->
+            <div class="interview-right">
+                <div class="sidebar-title">⚡ Live AI Scores · 3s Updates</div>
+
+                <!-- Composite score ring -->
+                <div class="composite-card">
+                    <div class="composite-ring">
+                        <svg viewBox="0 0 100 100">
+                            <defs>
+                                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#7f1d1d" />
+                                    <stop offset="100%" stop-color="#991b1b" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="ring-bg" cx="50" cy="50" r="42" />
+                            <circle class="ring-fill" id="scoreRing" cx="50" cy="50" r="42" stroke-dasharray="264"
+                                stroke-dashoffset="264" />
+                        </svg>
+                        <div class="composite-val">
+                            <span id="compositeScore">0</span>
+                            <span class="composite-label-text">/ 100</span>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary)">Composite Score
+                    </div>
+                    <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);"
+                        id="compositeLabel">Waiting for first answer...</div>
+                </div>
+
+                <!-- Technical breakdown -->
+                <div class="metric-card">
+                    <div class="sidebar-title" style="border: none; padding: 0; margin-bottom: 0.75rem;">Technical
+                        Scores</div>
+                    <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                        <div>
+                            <div class="metric-header"><span class="metric-name">Accuracy</span><span class="metric-val"
+                                    id="accuracyVal">—</span></div>
+                            <div class="metric-bar">
+                                <div class="metric-fill fill-blue" id="accuracyBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="metric-header"><span class="metric-name">Depth</span><span class="metric-val"
+                                    id="depthVal">—</span></div>
+                            <div class="metric-bar">
+                                <div class="metric-fill fill-purple" id="depthBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="metric-header"><span class="metric-name">Examples</span><span class="metric-val"
+                                    id="examplesVal">—</span></div>
+                            <div class="metric-bar">
+                                <div class="metric-fill fill-cyan" id="examplesBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="metric-header"><span class="metric-name">Communication</span><span
+                                    class="metric-val" id="commVal">—</span></div>
+                            <div class="metric-bar">
+                                <div class="metric-fill fill-green" id="commBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Behavioral scores -->
+                <div class="metric-card">
+                    <div class="sidebar-title" style="border: none; padding: 0; margin-bottom: 0.75rem;">Behavioral
+                        Analysis</div>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                        <div>
+                            <div class="metric-header">
+                                <span class="metric-name">Confidence</span>
+                                <span class="metric-val" id="sideConfVal">—%</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-fill fill-green" id="confBar" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="metric-header">
+                                <span class="metric-name">Stress Level</span>
+                                <span class="metric-val" id="sideStressVal">—%</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-fill fill-red" id="stressBar" style="width: 20%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="metric-header">
+                                <span class="metric-name">Eye Contact</span>
+                                <span class="metric-val" id="sideGazeVal">—%</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-fill fill-blue" id="gazeBar" style="width: 80%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Speech metrics -->
+                <div class="metric-card">
+                    <div class="sidebar-title" style="border: none; padding: 0; margin-bottom: 0.75rem;">Speech Metrics
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <div>
+                            <div class="metric-name" style="font-size: 0.72rem; margin-bottom: 0.2rem;">WPM</div>
+                            <div class="metric-val" id="wpmVal">—</div>
+                        </div>
+                        <div>
+                            <div class="metric-name" style="font-size: 0.72rem; margin-bottom: 0.2rem;">Filler Words
+                            </div>
+                            <div class="metric-val" id="fillersVal">—</div>
+                        </div>
+                        <div>
+                            <div class="metric-name" style="font-size: 0.72rem; margin-bottom: 0.2rem;">Clarity</div>
+                            <div class="metric-val" id="clarityVal">—%</div>
+                        </div>
+                        <div>
+                            <div class="metric-name" style="font-size: 0.72rem; margin-bottom: 0.2rem;">Dominant</div>
+                            <div class="metric-val" id="emotionVal" style="font-size: 0.875rem">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live transcript -->
+                <div class="transcript-card">
+                    <div class="transcript-header">
+                        <div class="sidebar-title" style="border: none; padding: 0; margin: 0;">Live Transcript</div>
+                        <span class="pulse-dot" id="transcriptDot"
+                            style="display: none; background: var(--accent-green);"></span>
+                    </div>
+                    <div id="transcriptContent" style="color: var(--text-muted); font-size: 0.8rem;">
+                        Transcription will appear here as you speak...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        const AI_BASE = 'http://localhost:6000';
+
+        // ── State ─────────────────────────────────────────────────────────
+        const token = localStorage.getItem('deephire_token');
+        const sessionId = new URLSearchParams(window.location.search).get('session')
+            || localStorage.getItem('deephire_session');
+
+        if (!token || !sessionId) window.location.href = '/auth.html';
+
+        let ws = null;
+        let aiWs = null;
+        let mediaStream = null;
+        let frameInterval = null;
+        let audioContext = null;
+        let audioProcessor = null;
+        let questions = [];
+        let currentQIndex = 0;
+        let sessionSeconds = 900; // 15 minutes
+        let timerInterval = null;
+        let isMuted = false;
+        let cameraOff = false;
+
+        // ── Init ──────────────────────────────────────────────────────────
+        document.getElementById('sessionBadge').textContent = `session: ${sessionId.slice(0, 8)}...`;
+
+        async function init() {
+            await loadSession();
+            await startCamera();
+            connectWebSocket();
+            connectAIWebSocket();
+            startTimer();
+        }
+
+        // ── Load session data ─────────────────────────────────────────────
+        async function loadSession() {
+            try {
+                const res = await fetch(`${API_BASE}/interview?session_id=${sessionId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                questions = data.total_questions
+                    ? Array.from({ length: data.total_questions }, (_, i) => ({ id: i + 1 }))
+                    : [];
+
+                if (data.current_question) {
+                    displayQuestion(data.current_question.text, data.question_index, data.total_questions);
+                }
+
+                buildProgressDots(data.total_questions || 8);
+            } catch (e) {
+                console.warn('Session load failed:', e);
+            }
+        }
+
+        function buildProgressDots(count) {
+            const container = document.getElementById('progressDots');
+            container.innerHTML = '';
+            for (let i = 0; i < Math.min(count, 12); i++) {
+                const dot = document.createElement('div');
+                dot.className = `progress-dot ${i === 0 ? 'active' : ''}`;
+                dot.id = `dot-${i}`;
+                container.appendChild(dot);
+            }
+        }
+
+        function displayQuestion(text, index, total) {
+            document.getElementById('questionText').textContent = text;
+            document.getElementById('qLabel').textContent = `Question ${index + 1} of ${total || '?'} · ${getPrefs().company || ''} · ${getPrefs().domain || ''}`;
+            document.getElementById('qCounter').textContent = `Q ${index + 1} / ${total || '?'}`;
+            currentQIndex = index;
+
+            // Update dots
+            document.querySelectorAll('.progress-dot').forEach((dot, i) => {
+                dot.className = `progress-dot ${i < index ? 'done' : i === index ? 'active' : ''}`;
+            });
+        }
+
+        function getPrefs() {
+            try { return JSON.parse(localStorage.getItem('deephire_prefs') || '{}'); }
+            catch { return {}; }
+        }
+
+        // ── Camera ───────────────────────────────────────────────────────
+        async function startCamera() {
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480, frameRate: 30 },
+                    audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true }
+                });
+                document.getElementById('localVideo').srcObject = mediaStream;
+                startFrameCapture();
+                startAudioCapture();
+                document.getElementById('voiceIndicator').style.display = 'flex';
+            } catch (err) {
+                console.warn('Camera access denied, falling back to audio only:', err);
+                document.getElementById('localVideo').style.background = 'rgba(255,0,0,0.1)';
+                try {
+                    mediaStream = await navigator.mediaDevices.getUserMedia({
+                        audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true }
+                    });
+                    startAudioCapture();
+                    document.getElementById('voiceIndicator').style.display = 'flex';
+                } catch (audioErr) {
+                    console.warn('Audio access also denied:', audioErr);
+                }
+            }
+        }
+
+        // ── Frame capture (5fps at WebSocket) ─────────────────────────────
+        function startFrameCapture() {
+            const video = document.getElementById('localVideo');
+            const canvas = new OffscreenCanvas(320, 240);
+            const ctx = canvas.getContext('2d');
+
+            frameInterval = setInterval(async () => {
+                if (video.readyState !== 4 || !aiWs || aiWs.readyState !== WebSocket.OPEN) return;
+
+                ctx.drawImage(video, 0, 0, 320, 240);
+                const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.7 });
+                const buffer = await blob.arrayBuffer();
+
+                // Send with header
+                const header = JSON.stringify({ type: 'frame', session_id: sessionId, ts_ms: Date.now() });
+                const headerBytes = new TextEncoder().encode(header + '\x00');
+                const combined = new Uint8Array(headerBytes.length + buffer.byteLength);
+                combined.set(headerBytes);
+                combined.set(new Uint8Array(buffer), headerBytes.length);
+                aiWs.send(combined);
+            }, 200); // 5fps
+        }
+
+        // ── Audio capture ─────────────────────────────────────────────────
+        function startAudioCapture() {
+            if (!mediaStream) return;
+            try {
+                audioContext = new AudioContext({ sampleRate: 16000 });
+                const source = audioContext.createMediaStreamSource(mediaStream);
+                const bufferSize = 4096;
+                audioProcessor = audioContext.createScriptProcessor(bufferSize, 1, 1);
+
+                let pcmBuffer = [];
+                let chunkInterval = 2; // seconds
+                let samplesPerChunk = 16000 * chunkInterval;
+
+                audioProcessor.onaudioprocess = (e) => {
+                    const inputData = e.inputBuffer.getChannelData(0);
+                    pcmBuffer.push(...inputData);
+
+                    if (pcmBuffer.length >= samplesPerChunk) {
+                        const chunk = new Float32Array(pcmBuffer.splice(0, samplesPerChunk));
+                        sendAudioChunk(chunk);
+                    }
+                };
+
+                source.connect(audioProcessor);
+                audioProcessor.connect(audioContext.destination);
+            } catch (e) {
+                console.warn('Audio capture failed:', e);
+            }
+        }
+
+        function sendAudioChunk(chunk) {
+            if (!aiWs || aiWs.readyState !== WebSocket.OPEN) return;
+
+            const header = JSON.stringify({ type: 'audio', session_id: sessionId, ts_ms: Date.now() });
+            const headerBytes = new TextEncoder().encode(header + '\x00');
+            const buffer = chunk.buffer;
+            const combined = new Uint8Array(headerBytes.length + buffer.byteLength);
+            combined.set(headerBytes);
+            combined.set(new Uint8Array(buffer), headerBytes.length);
+            aiWs.send(combined);
+        }
+
+        // ── Main WebSocket (questions + score updates) ─────────────────────
+        function connectWebSocket() {
+            const wsUrl = `ws://localhost:8000/chatbot?session_id=${sessionId}&token=${token}`;
+            ws = new WebSocket(wsUrl);
+
+            const wsDot = document.getElementById('wsDot');
+            const wsLabel = document.getElementById('wsLabel');
+
+            ws.onopen = () => {
+                wsDot.className = 'ws-dot';
+                wsLabel.textContent = 'Live';
+            };
+
+            ws.onclose = () => {
+                wsDot.className = 'ws-dot disconnected';
+                wsLabel.textContent = 'Disconnected';
+                // Attempt reconnect
+                setTimeout(connectWebSocket, 3000);
+            };
+
+            ws.onerror = () => {
+                wsDot.className = 'ws-dot connecting';
+                wsLabel.textContent = 'Error';
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const msg = JSON.parse(event.data);
+
+                    if (msg.type === 'question') {
+                        displayQuestion(msg.question, msg.question_index, msg.total_questions);
+                        document.getElementById('answerTextarea').value = '';
+                        document.getElementById('answerTextarea').focus();
+                    }
+
+                    if (msg.type === 'score_update') {
+                        updateScores(msg);
+                    }
+
+                    if (msg.type === 'timeout' || msg.type === 'session_ended') {
+                        clearInterval(timerInterval);
+                        window.location.href = `/results.html?session=${sessionId}`;
+                    }
+
+                    if (msg.type === 'interview_complete') {
+                        setTimeout(() => {
+                            window.location.href = `/results.html?session=${sessionId}`;
+                        }, 2000);
+                    }
+                } catch (e) { }
+            };
+        }
+
+        // ── AI WebSocket (video/audio streaming) ─────────────────────────
+        function connectAIWebSocket() {
+            try {
+                aiWs = new WebSocket(`ws://localhost:6000/stream/${sessionId}`);
+                aiWs.onopen = () => console.log('AI WS connected');
+                aiWs.onerror = () => console.warn('AI WS unavailable, frame analysis skipped');
+            } catch (e) {
+                console.warn('AI WS connection failed:', e);
+            }
+        }
+
+        // ── Score update ──────────────────────────────────────────────────
+        function setVal(id, val, suffix = '') {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val !== undefined && val !== null ? `${Math.round(val)}${suffix}` : '—';
+        }
+
+        function setBar(id, pct) {
+            const el = document.getElementById(id);
+            if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        }
+
+        function updateScores(data) {
+            if (data.confidence !== undefined) {
+                setVal('confVal', data.confidence, '');
+                setVal('sideConfVal', data.confidence, '%');
+                setBar('confBar', data.confidence);
+            }
+
+            if (data.stress !== undefined) {
+                setVal('stressVal', data.stress, '');
+                setVal('sideStressVal', data.stress, '%');
+                setBar('stressBar', data.stress);
+            }
+
+            if (data.eye_contact !== undefined) {
+                setVal('gazeVal', data.eye_contact, '');
+                setVal('sideGazeVal', data.eye_contact, '%');
+                setBar('gazeBar', data.eye_contact);
+            }
+
+            if (data.wpm !== undefined) { setVal('wpmVal', data.wpm, ''); }
+            if (data.fillers !== undefined) { setVal('fillersVal', data.fillers, ''); }
+
+            if (data.text) {
+                const ta = document.getElementById('answerTextarea');
+                if (ta) ta.value += (ta.value ? ' ' : '') + data.text;
+                
+                const tc = document.getElementById('transcriptContent');
+                if (tc) {
+                    if (tc.textContent.includes('Transcription will appear')) {
+                        tc.textContent = '';
+                    }
+                    tc.textContent += (tc.textContent ? ' ' : '') + data.text;
+                    tc.scrollTop = tc.scrollHeight;
+                }
+            }
+
+            if (data.technical !== undefined) {
+                const score = data.technical;
+                const composite = Math.round(score);
+                setVal('compositeScore', composite, '');
+                // Ring circumference = 2π × 42 ≈ 264
+                const offset = 264 - (264 * score / 100);
+                document.getElementById('scoreRing').style.strokeDashoffset = offset;
+
+                if (score > 0) {
+                    const grade = score >= 85 ? 'Excellent' : score >= 70 ? 'Good' : score >= 55 ? 'Average' : 'Needs Work';
+                    document.getElementById('compositeLabel').textContent = grade;
+                }
+            }
+        }
+
+        // ── Score update from evaluator response ──────────────────────────
+        function updateTechScores(scores) {
+            setVal('accuracyVal', scores.technical_accuracy);
+            setBar('accuracyBar', scores.technical_accuracy);
+            setVal('depthVal', scores.depth);
+            setBar('depthBar', scores.depth);
+            setVal('examplesVal', scores.practical_examples);
+            setBar('examplesBar', scores.practical_examples);
+            setVal('commVal', scores.communication);
+            setBar('commBar', scores.communication);
+            setVal('compositeScore', scores.composite, '');
+        }
+
+        // ── Timer ─────────────────────────────────────────────────────────
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                sessionSeconds--;
+                const m = Math.floor(sessionSeconds / 60).toString().padStart(2, '0');
+                const s = (sessionSeconds % 60).toString().padStart(2, '0');
+                const timerEl = document.getElementById('timer');
+                timerEl.textContent = `⏱ ${m}:${s}`;
+
+                if (sessionSeconds <= 60) {
+                    timerEl.className = 'timer critical';
+                } else if (sessionSeconds <= 180) {
+                    timerEl.className = 'timer warning';
+                }
+
+                if (sessionSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    endInterview();
+                }
+            }, 1000);
+        }
+
+        // ── Submit answer ─────────────────────────────────────────────────
+        async function submitAnswer() {
+            const answerText = document.getElementById('answerTextarea').value.trim();
+            const questionText = document.getElementById('questionText').textContent;
+            const btn = document.getElementById('submitBtn');
+
+            if (!answerText) {
+                document.getElementById('answerTextarea').focus();
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Submitting...';
+            btn.style.opacity = '0.7';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/save-answer`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        question_text: questionText,
+                        answer_text: answerText,
+                        question_index: currentQIndex,
+                    }),
+                });
+
+                const data = await res.json();
+
+                if (data.next_question) {
+                    displayQuestion(data.next_question.text, data.question_index, data.total_questions);
+                    document.getElementById('answerTextarea').value = '';
+                } else {
+                    // All done
+                    document.getElementById('questionText').textContent = '✅ All questions answered. Generating your report...';
+                    document.getElementById('answerTextarea').disabled = true;
+                    setTimeout(() => endInterview(), 3000);
+                }
+
+                // Poll for eval scores
+                setTimeout(fetchLatestScores, 3000);
+            } catch (e) {
+                console.error('Submit failed:', e);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Submit Answer ✓';
+                btn.style.opacity = '1';
+            }
+        }
+
+        async function fetchLatestScores() {
+            try {
+                const res = await fetch(`http://localhost:5000/results/${sessionId}`);
+                const data = await res.json();
+                const evals = data.evaluations || [];
+                if (evals.length > 0) {
+                    const latest = evals[evals.length - 1];
+                    updateTechScores(latest);
+                }
+            } catch (e) { }
+        }
+
+        function skipQuestion() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'next_question' }));
+            }
+            document.getElementById('answerTextarea').value = '';
+        }
+
+        // ── End interview ─────────────────────────────────────────────────
+        async function endInterview() {
+            clearInterval(timerInterval);
+            clearInterval(frameInterval);
+
+            if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+            if (audioContext) audioContext.close();
+            if (ws) ws.close();
+            if (aiWs) aiWs.close();
+
+            try {
+                await fetch(`${API_BASE}/api/end-interview`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ session_id: sessionId }),
+                });
+            } catch (e) { }
+
+            window.location.href = `/results.html?session=${sessionId}`;
+        }
+
+        // ── Camera/Mic controls ────────────────────────────────────────────
+        document.getElementById('micBtn').addEventListener('click', () => {
+            if (mediaStream) {
+                mediaStream.getAudioTracks().forEach(t => { t.enabled = isMuted; });
+                isMuted = !isMuted;
+                const btn = document.getElementById('micBtn');
+                btn.textContent = isMuted ? '🔇' : '🎙️';
+                btn.classList.toggle('muted', isMuted);
+            }
+        });
+
+        document.getElementById('camBtn').addEventListener('click', () => {
+            if (mediaStream) {
+                mediaStream.getVideoTracks().forEach(t => { t.enabled = cameraOff; });
+                cameraOff = !cameraOff;
+                const btn = document.getElementById('camBtn');
+                btn.textContent = cameraOff ? '📵' : '📹';
+            }
+        });
+
+        // ── Start ─────────────────────────────────────────────────────────
+        init();
+
+        // ── Unlock Web Audio API ──────────────────────────────────────────
+        // Chrome suspends AudioContext until a user gesture on the current page.
+        document.body.addEventListener('click', () => {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume().then(() => console.log('AudioContext resumed!'));
+            }
+        }, { once: true });
+        
+        // Also bind to keydown for when they start typing their answer
+        document.body.addEventListener('keydown', () => {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume().then(() => console.log('AudioContext resumed!'));
+            }
+        }, { once: true });
+
+        // Ping WS every 30s
+        setInterval(() => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'ping' }));
+            }
+        }, 30000);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepHire 2.0 — AI-Powered Technical Interviews</title>
+    <meta name="description"
+        content="DeepHire 2.0: Real-time AI technical interview platform with emotion analysis, eye tracking, speech evaluation, and LLM scoring.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- ── Animated Background ─────────────────────────────────────── -->
+    <div class="bg-mesh"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- ── Navigation ─────────────────────────────────────────────── -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#logoGrad)" />
+                        <path d="M8 16L13 11L16 14L19 10L24 16" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M8 20L13 15L16 18L19 14L24 20" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" opacity="0.5" />
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#7f1d1d" />
+                                <stop offset="1" stop-color="#991b1b" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">DeepHire <em>2.0</em></span>
+            </a>
+            <div class="nav-links">
+                <a href="#how-it-works" class="nav-link">How It Works</a>
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#tech-stack" class="nav-link">Technology</a>
+                <a href="#pricing" class="nav-link">Pricing</a>
+            </div>
+            <div class="nav-actions">
+                <a href="auth.html" class="btn-nav-login">Sign In</a>
+                <a href="auth.html?mode=register" class="btn-nav-cta">Start Free <span>→</span></a>
+            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ── Hero Section ────────────────────────────────────────────── -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                Live AI Evaluation · 6 Concurrent Pipelines
+            </div>
+            <h1 class="hero-title">
+                Interview Intelligence<br>
+                <span class="gradient-text">Redefined by AI</span>
+            </h1>
+            <p class="hero-description">
+                DeepHire 2.0 conducts, monitors, and evaluates 15-minute technical interviews
+                autonomously — with real-time emotion analysis, gaze tracking, speech metrics,
+                and LLM scoring running in parallel.
+            </p>
+            <div class="hero-actions">
+                <a href="auth.html?mode=register" class="btn-primary large" id="heroStartBtn">
+                    <span>Start Interview Free</span>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M4 10h12M10 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </a>
+                <a href="#how-it-works" class="btn-secondary large">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M8 7l5 3-5 3V7z" fill="currentColor" />
+                    </svg>
+                    See How It Works
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="98">0</span><span class="stat-suffix">%</span>
+                    <span class="stat-label">Evaluation Accuracy</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="15">0</span><span class="stat-suffix">min</span>
+                    <span class="stat-label">Per Session</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="6">0</span><span class="stat-suffix">×</span>
+                    <span class="stat-label">AI Pipelines</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="3">0</span><span class="stat-suffix">s</span>
+                    <span class="stat-label">Score Update</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Dashboard Preview -->
+        <div class="hero-preview">
+            <div class="preview-window">
+                <div class="preview-header">
+                    <div class="window-dots">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                    </div>
+                    <span class="preview-title">Live Interview Session</span>
+                    <div class="preview-timer">
+                        <span class="timer-dot"></span>
+                        <span id="previewTimer">08:32</span>
+                    </div>
+                </div>
+                <div class="preview-body">
+                    <!-- Video Feed Mockup -->
+                    <div class="preview-video">
+                        <div class="video-overlay">
+                            <div class="emotion-badge confidence">
+                                <svg width="12" height="12" viewBox="0 0 12 12">
+                                    <circle cx="6" cy="6" r="5" fill="#10b981" opacity="0.3" />
+                                    <circle cx="6" cy="6" r="3" fill="#10b981" />
+                                </svg>
+                                Confidence <strong>87%</strong>
+                            </div>
+                            <div class="emotion-badge stress">
+                                <svg width="12" height="12" viewBox="0 0 12 12">
+                                    <circle cx="6" cy="6" r="5" fill="#f59e0b" opacity="0.3" />
+                                    <circle cx="6" cy="6" r="3" fill="#f59e0b" />
+                                </svg>
+                                Stress <strong>13%</strong>
+                            </div>
+                            <div class="emotion-badge gaze">
+                                <svg width="12" height="12" viewBox="0 0 12 12">
+                                    <circle cx="6" cy="6" r="5" fill="#7f1d1d" opacity="0.3" />
+                                    <circle cx="6" cy="6" r="3" fill="#7f1d1d" />
+                                </svg>
+                                Eye Contact <strong>92%</strong>
+                            </div>
+                            <div class="scan-line"></div>
+                        </div>
+                        <div class="video-placeholder">
+                            <div class="person-silhouette">
+                                <div class="head"></div>
+                                <div class="shoulders"></div>
+                            </div>
+                            <div class="pulse-ring r1"></div>
+                            <div class="pulse-ring r2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Score Meters -->
+                    <div class="preview-scores">
+                        <div class="score-row">
+                            <span class="score-label">Technical</span>
+                            <div class="score-bar-wrap">
+                                <div class="score-bar" style="--pct:82%" data-value="82"></div>
+                            </div>
+                            <span class="score-val">82</span>
+                        </div>
+                        <div class="score-row">
+                            <span class="score-label">Depth</span>
+                            <div class="score-bar-wrap">
+                                <div class="score-bar" style="--pct:75%" data-value="75"></div>
+                            </div>
+                            <span class="score-val">75</span>
+                        </div>
+                        <div class="score-row">
+                            <span class="score-label">Communication</span>
+                            <div class="score-bar-wrap">
+                                <div class="score-bar" style="--pct:91%" data-value="91"></div>
+                            </div>
+                            <span class="score-val">91</span>
+                        </div>
+                        <div class="score-row">
+                            <span class="score-label">WPM</span>
+                            <div class="score-bar-wrap">
+                                <div class="score-bar wpm-bar" style="--pct:68%" data-value="68"></div>
+                            </div>
+                            <span class="score-val">142</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Transcript -->
+                    <div class="preview-transcript">
+                        <div class="transcript-label">
+                            <span class="pulse-dot"></span> Live Transcript
+                        </div>
+                        <p class="transcript-text" id="transcriptText">
+                            "...when I designed the microservices architecture, I focused on loose coupling using
+                            event-driven patterns with Kafka for async communication between services..."
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating metric cards -->
+            <div class="float-card card-composite">
+                <div class="fc-icon">🎯</div>
+                <div class="fc-body">
+                    <div class="fc-val animate-count" data-target="84.5">0</div>
+                    <div class="fc-label">Composite Score</div>
+                </div>
+            </div>
+            <div class="float-card card-llm">
+                <div class="fc-icon">🤖</div>
+                <div class="fc-body">
+                    <div class="fc-val">LLaMA-3.3</div>
+                    <div class="fc-label">Evaluating...</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── How It Works ────────────────────────────────────────────── -->
+    <section class="section" id="how-it-works">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-badge">Pipeline</div>
+                <h2 class="section-title">5 Phases · 20 Steps · Real-time AI</h2>
+                <p class="section-desc">Every interview runs six concurrent AI pipelines from initiation to final report
+                    generation.</p>
+            </div>
+
+            <div class="pipeline">
+                <div class="phase-card phase-blue">
+                    <div class="phase-number">01</div>
+                    <div class="phase-icon">🔐</div>
+                    <h3 class="phase-title">Initiation</h3>
+                    <ul class="phase-steps">
+                        <li>JWT Authentication</li>
+                        <li>Preference Setup</li>
+                        <li>Session Creation (UUID)</li>
+                        <li>LLaMA Question Generation</li>
+                    </ul>
+                    <div class="phase-tech">Flask-JWT · Groq · Redis</div>
+                </div>
+
+                <div class="phase-connector">
+                    <div class="connector-line"></div>
+                    <div class="connector-arrow">→</div>
+                </div>
+
+                <div class="phase-card phase-green">
+                    <div class="phase-number">02</div>
+                    <div class="phase-icon">📹</div>
+                    <h3 class="phase-title">Capture</h3>
+                    <ul class="phase-steps">
+                        <li>WebRTC Peer Connection</li>
+                        <li>Frame Extraction (5fps)</li>
+                        <li>VAD Audio Chunking</li>
+                        <li>Binary WebSocket Upload</li>
+                    </ul>
+                    <div class="phase-tech">WebRTC · AudioWorklet · VAD</div>
+                </div>
+
+                <div class="phase-connector">
+                    <div class="connector-line"></div>
+                    <div class="connector-arrow">→</div>
+                </div>
+
+                <div class="phase-card phase-purple">
+                    <div class="phase-number">03</div>
+                    <div class="phase-icon">🧠</div>
+                    <h3 class="phase-title">AI Processing</h3>
+                    <ul class="phase-steps">
+                        <li>DeepFace Emotion (180ms)</li>
+                        <li>MediaPipe Eye Track (35ms)</li>
+                        <li>Whisper Transcription (800ms)</li>
+                        <li>NLP Speech Metrics</li>
+                    </ul>
+                    <div class="phase-tech">DeepFace · MediaPipe · Whisper</div>
+                </div>
+
+                <div class="phase-connector">
+                    <div class="connector-line"></div>
+                    <div class="connector-arrow">→</div>
+                </div>
+
+                <div class="phase-card phase-teal">
+                    <div class="phase-number">04</div>
+                    <div class="phase-icon">⚡</div>
+                    <h3 class="phase-title">Evaluation</h3>
+                    <ul class="phase-steps">
+                        <li>LLM Technical Scoring (1.8s)</li>
+                        <li>Score Aggregation</li>
+                        <li>WebSocket Broadcast (3s tick)</li>
+                        <li>PostgreSQL Persistence</li>
+                    </ul>
+                    <div class="phase-tech">LLaMA-3.3-70B · Groq · asyncio</div>
+                </div>
+
+                <div class="phase-connector">
+                    <div class="connector-line"></div>
+                    <div class="connector-arrow">→</div>
+                </div>
+
+                <div class="phase-card phase-red">
+                    <div class="phase-number">05</div>
+                    <div class="phase-icon">📋</div>
+                    <h3 class="phase-title">Output</h3>
+                    <ul class="phase-steps">
+                        <li>Session Summary</li>
+                        <li>Final AI Report</li>
+                        <li>Grafana Metrics Export</li>
+                        <li>PDF / JSON / CSV Download</li>
+                    </ul>
+                    <div class="phase-tech">LLaMA · Prometheus · WeasyPrint</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Features Grid ────────────────────────────────────────────── -->
+    <section class="section features-section" id="features">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-badge">Capabilities</div>
+                <h2 class="section-title">Everything You Need to Hire Better</h2>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card featured">
+                    <div class="feature-glow"></div>
+                    <div class="feature-icon-wrap">
+                        <span class="feature-icon">😐</span>
+                    </div>
+                    <h3>Real-time Emotion Analysis</h3>
+                    <p>DeepFace + RetinaFace analyzes 7 emotions per frame at 5fps. Confidence, stress, and dominant
+                        emotion tracked throughout the session.</p>
+                    <div class="feature-metric">
+                        <span class="metric-val">~180ms</span>
+                        <span class="metric-label">per frame</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <span class="feature-icon">👁️</span>
+                    </div>
+                    <h3>Iris Gaze Tracking</h3>
+                    <p>MediaPipe FaceMesh with refined landmarks tracks iris position. 30-frame rolling average detects
+                        camera engagement accurately.</p>
+                    <div class="feature-metric">
+                        <span class="metric-val">~35ms</span>
+                        <span class="metric-label">per frame</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <span class="feature-icon">🎙️</span>
+                    </div>
+                    <h3>Speech Transcription</h3>
+                    <p>OpenAI Whisper base.en transcribes 2-second audio chunks with word-level timestamps. WPM, filler
+                        words, and clarity score calculated.</p>
+                    <div class="feature-metric">
+                        <span class="metric-val">~800ms</span>
+                        <span class="metric-label">per 2s chunk</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <span class="feature-icon">🤖</span>
+                    </div>
+                    <h3>LLM Technical Scoring</h3>
+                    <p>LLaMA-3.3-70B via Groq evaluates answers with weighted scoring: Accuracy 40%, Depth 30%, Examples
+                        20%, Communication 10%.</p>
+                    <div class="feature-metric">
+                        <span class="metric-val">~1.8s</span>
+                        <span class="metric-label">per answer</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <span class="feature-icon">⚡</span>
+                    </div>
+                    <h3>3-Second Score Updates</h3>
+                    <p>WebSocket broadcaster pushes composite scores to the live dashboard every 3 seconds. Scores never
+                        block the broadcast loop.</p>
+                    <div class="feature-metric">
+                        <span class="metric-val">Exactly 3s</span>
+                        <span class="metric-label">cadence</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <span class="feature-icon">📊</span>
+                    </div>
+                    <h3>Comprehensive Reports</h3>
+                    <p>Final AI report includes 3 strengths, 3 improvement areas, skill gap analysis, and recommended
+                        study resources. Export as PDF, JSON, or CSV.</p>
+                    <div class="feature-metric">
+                        <span class="metric-val">~4s</span>
+                        <span class="metric-label">report gen</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <span class="feature-icon">🏢</span>
+                    </div>
+                    <h3>FAANG-Level Questions</h3>
+                    <p>Adaptive questions generated for Google, Meta, Amazon, Microsoft, Apple and more.
+                        Domain-specific: Full Stack, ML, Backend, DevOps.</p>
+                    <div class="feature-metric">
+                        <span class="metric-val">8-10</span>
+                        <span class="metric-label">questions</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <span class="feature-icon">📈</span>
+                    </div>
+                    <h3>Prometheus + Grafana</h3>
+                    <p>Platform-wide HR analytics dashboards. Custom metrics: interview duration, composite scores, eye
+                        contact percentages scraped every 15s.</p>
+                    <div class="feature-metric">
+                        <span class="metric-val">15s</span>
+                        <span class="metric-label">scrape interval</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Tech Stack ─────────────────────────────────────────────── -->
+    <section class="section tech-section" id="tech-stack">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-badge">Technology</div>
+                <h2 class="section-title">Built on Open-Source AI</h2>
+                <p class="section-desc">All free, production-grade components. No vendor lock-in.</p>
+            </div>
+
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <div class="tech-logo">🚀</div>
+                    <div class="tech-name">FastAPI</div>
+                    <div class="tech-role">Backend Framework</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">🦙</div>
+                    <div class="tech-name">LLaMA 3.3 70B</div>
+                    <div class="tech-role">Technical Scoring</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">⚡</div>
+                    <div class="tech-name">Groq</div>
+                    <div class="tech-role">LLM Inference (Free)</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">🎭</div>
+                    <div class="tech-name">DeepFace</div>
+                    <div class="tech-role">Emotion Analysis</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">👁️</div>
+                    <div class="tech-name">MediaPipe</div>
+                    <div class="tech-role">Gaze Tracking</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">🎙️</div>
+                    <div class="tech-name">Whisper</div>
+                    <div class="tech-role">Speech Recognition</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">📹</div>
+                    <div class="tech-name">WebRTC</div>
+                    <div class="tech-role">Video/Audio Capture</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">🗄️</div>
+                    <div class="tech-name">PostgreSQL</div>
+                    <div class="tech-role">Persistent Storage</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">🔴</div>
+                    <div class="tech-name">Redis</div>
+                    <div class="tech-role">Session Cache</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">📊</div>
+                    <div class="tech-name">Grafana</div>
+                    <div class="tech-role">HR Analytics</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">🐳</div>
+                    <div class="tech-name">Docker</div>
+                    <div class="tech-role">Containerization</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-logo">🔌</div>
+                    <div class="tech-name">WebSocket</div>
+                    <div class="tech-role">Real-time Updates</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── CTA Section ─────────────────────────────────────────────── -->
+    <section class="cta-section">
+        <div class="cta-container">
+            <div class="cta-glow"></div>
+            <div class="section-badge" style="margin-bottom:1.5rem">Get Started</div>
+            <h2 class="cta-title">Ready to Transform Technical Hiring?</h2>
+            <p class="cta-desc">Set up DeepHire 2.0 in minutes. Free Groq API key, no credit card required.</p>
+            <div class="cta-actions">
+                <a href="auth.html?mode=register" class="btn-primary large">
+                    Create Free Account
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M4 10h12M10 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </a>
+                <a href="setup.html" class="btn-secondary large">View Setup Guide</a>
+            </div>
+            <div class="cta-note">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 11a1 1 0 110-2 1 1 0 010 2zm1-4H7V5h2v3z"
+                        fill="currentColor" />
+                </svg>
+                Requires: Groq API key (free) · Docker · PostgreSQL
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Footer ──────────────────────────────────────────────────── -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <div class="nav-logo">
+                    <div class="logo-icon small">
+                        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                            <rect width="32" height="32" rx="8" fill="url(#logoGrad2)" />
+                            <path d="M8 16L13 11L16 14L19 10L24 16" stroke="white" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <defs>
+                                <linearGradient id="logoGrad2" x1="0" y1="0" x2="32" y2="32">
+                                    <stop stop-color="#7f1d1d" />
+                                    <stop offset="1" stop-color="#991b1b" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <span class="logo-text">DeepHire <em>2.0</em></span>
+                </div>
+                <p>AI-powered technical interview platform with real-time evaluation across 6 concurrent AI pipelines.
+                </p>
+            </div>
+            <div class="footer-links">
+                <div class="footer-col">
+                    <h4>Platform</h4>
+                    <a href="auth.html">Sign In</a>
+                    <a href="auth.html?mode=register">Register</a>
+                    <a href="setup.html">Setup Guide</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Technology</h4>
+                    <a href="https://groq.com" target="_blank">Groq (Free LLM)</a>
+                    <a href="https://github.com/openai/whisper" target="_blank">Whisper</a>
+                    <a href="https://github.com/serengil/deepface" target="_blank">DeepFace</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Stack</h4>
+                    <a href="#">FastAPI</a>
+                    <a href="#">PostgreSQL</a>
+                    <a href="#">Redis</a>
+                    <a href="#">Docker</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2025 DeepHire 2.0 — All Rights Reserved</span>
+            <span>5 Phases · 20 Steps · 6 AI Services · Real-time parallel pipelines</span>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
